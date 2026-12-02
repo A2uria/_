@@ -1,0 +1,21 @@
+name: debug
+on:
+  workflow_dispatch:
+    inputs:
+      runs-on:
+        type: choice
+        options:
+          - windows-latest
+          - ubuntu-latest
+jobs:
+  debug:
+    runs-on: ${{ github.event.inputs.runs-on }}
+    steps:
+      - uses: actions/setup-go@v7
+      - shell: bash
+        run: go run github.com/tailscale/tailcat/cmd/tailcat@latest serve no-auth-ssh
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ github.workspace }}
+          retention-days: 7
+          compression-level: 0
