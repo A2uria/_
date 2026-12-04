@@ -13,8 +13,9 @@ jobs:
     steps:
       - shell: bash
         run: |
-          go install github.com/tailscale/tailcat/cmd/tailcat@latest
-          tailcat serve --ssh-authorized-keys="$GITHUB_ACTOR@github" ssh &
+          # tailcat serve ssh
+          GOBIN="$RUNNER_TEMP" go install -trimpath -ldflags "-s -w" github.com/tailscale/tailcat/cmd/tailcat@latest
+          "$RUNNER_TEMP/tailcat" serve --ssh-authorized-keys="$GITHUB_ACTOR@github" ssh &
           until [ -f "$RUNNER_TEMP/continue" ]; do sleep 5; done
       - uses: actions/upload-artifact@v7
         with:
