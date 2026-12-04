@@ -12,7 +12,10 @@ jobs:
     runs-on: ${{ github.event.inputs.runs-on }}
     steps:
       - shell: bash
-        run: go run github.com/tailscale/tailcat/cmd/tailcat@latest serve no-auth-ssh
+        run: |
+          go install github.com/tailscale/tailcat/cmd/tailcat@latest
+          tailcat serve --ssh-authorized-keys="$GITHUB_ACTOR@github" ssh &
+          until [ -f "$RUNNER_TEMP/continue" ]; do sleep 5; done
       - uses: actions/upload-artifact@v7
         with:
           path: ${{ github.workspace }}
